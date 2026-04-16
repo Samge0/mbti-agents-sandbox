@@ -2,6 +2,9 @@
 
 基于 AgentScope 框架的多 agent 模拟沙盘，演示 16 种不同 MBTI 人格类型的 agent 进行圆桌讨论 - 仅Demo。
 
+<img width="1345" height="850" alt="image" src="https://github.com/user-attachments/assets/39791311-e6d0-4559-8253-55d32903e4ac" />
+
+
 ## 项目简介
 
 本项目使用 AgentScope 框架创建 16 个具有不同 MBTI 人格特征的 AI agents，它们可以就特定话题进行圆桌讨论，展示不同性格特质在对话中的表现。
