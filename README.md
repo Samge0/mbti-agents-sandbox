@@ -34,48 +34,10 @@ mbti-agents-sandbox/
 │   └── dist/            # 构建输出
 ├── config/              # 配置文件
 ├── outputs/             # 输出结果
-├── tests/               # 测试文件
 └── requirements.txt     # 依赖管理
 ```
 
-## 安装依赖
-
-```bash
-pip install -r requirements.txt
-```
-
-## 配置 API
-
-在 `config/api_config.yaml` 中配置你的 API 信息：
-
-```yaml
-model_config:
-  base_url: "http://localhost:12345/v1"
-  api_key: "sk-local-test"
-  model: "Qwen3-4B-AWQ"
-```
-
 ## 运行方式
-
-### 命令行模式
-
-```bash
-python run.py cli --topic "人工智能会取代人类吗？" --rounds 3
-```
-
-### Web 界面模式
-
-```bash
-python run.py web
-```
-
-或指定端口：
-
-```bash
-python run.py web --host 0.0.0.0 --port 8080
-```
-
-然后访问 `http://localhost:5522` 查看 Web 界面。
 
 ### Docker 部署
 
@@ -86,9 +48,9 @@ python run.py web --host 0.0.0.0 --port 8080
 cp .env.example .env
 
 # 2. 编辑 .env 文件，配置你的 API 信息
-# API_BASE_URL=http://your-api-url
-# API_KEY=your-api-key
-# MODEL_NAME=your-model-name
+API_BASE_URL=http://your-api-url
+API_KEY=your-api-key
+MODEL_NAME=your-model-name
 
 # 3. 构建并启动容器
 docker-compose up -d
@@ -106,7 +68,7 @@ docker-compose down
 # 1. 构建镜像（如不想构建可使用：`samge/mbti-agents-sandbox`）
 docker build -t mbti-agents-sandbox .
 
-# 2. 运行容器
+# 2. 运行容器（windows系统下需要将 \ 替换为 ` 符号）
 docker run -d \
   -p 5522:5522 \
   -e API_BASE_URL=http://your-api-url \
@@ -116,6 +78,35 @@ docker run -d \
   --name mbti-agents-sandbox \
   mbti-agents-sandbox
 ```
+
+### 源码部署
+
+拉取仓库+创建环境+安装依赖
+```bash
+git clone https://github.com/Samge0/mbti-agents-sandbox.git
+
+cd mbti-agents-sandbox
+
+# 创建python环境
+uv venv --python 3.12
+
+# Windows
+.venv\Scripts\activate
+
+# Linux/Mac
+source .venv/bin/activate
+
+# 安装依赖
+uv pip install -r requirements.txt
+
+# 运行：
+python run.py web
+
+# 或指定端口：
+python run.py web --host 0.0.0.0 --port 8080
+```
+
+然后访问 [http://localhost:5522](http://localhost:5522) 查看 Web 界面。
 
 ## MBTI 人格类型
 

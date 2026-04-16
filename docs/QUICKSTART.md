@@ -1,5 +1,7 @@
 # 快速开始指南
 
+> 这是旧文档，请优先看[README.md](../README.md)
+
 ## 5 分钟快速启动 MBTI Agents Sandbox
 
 ### 前置要求

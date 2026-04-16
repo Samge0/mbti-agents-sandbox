@@ -1,11 +1,13 @@
 # 开发指南
 
+> 这是旧文档，请优先看[README.md](../README.md)
+
 ## 开发环境设置
 
 ### 1. 克隆项目
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Samge0/mbti-agents-sandbox.git
 cd mbti-agents-sandbox
 ```
 
@@ -33,6 +35,9 @@ uv pip install -r requirements.txt
 ```bash
 cp config/api_config.yaml.example config/api_config.yaml
 # 编辑 api_config.yaml 添加你的 API 配置
+
+或者配置环境变量（优先级更高）
+cp .env.example .env
 ```
 
 ## 项目架构
@@ -162,24 +167,6 @@ def handle_custom_event(data):
 python examples/basic_discussion.py
 ```
 
-### 单元测试（待实现）
-
-```bash
-pytest tests/
-```
-
-## 调试
-
-### 启用调试模式
-
-```bash
-# Web 模式
-python run.py web --debug
-
-# CLI 模式
-python run.py cli --debug --topic "测试"
-```
-
 ### 日志配置
 
 在代码中添加日志：
@@ -218,24 +205,6 @@ async def process_multiple_agents():
     tasks = [agent.chat(message) for agent in agents]
     results = await asyncio.gather(*tasks)
     return results
-```
-
-## 部署
-
-### Docker 部署（待实现）
-
-创建 `Dockerfile`：
-
-```dockerfile
-FROM python:3.12-slim
-
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-
-COPY . .
-
-CMD ["python", "run.py", "web", "--host", "0.0.0.0", "--port", "5522"]
 ```
 
 ### 生产环境配置

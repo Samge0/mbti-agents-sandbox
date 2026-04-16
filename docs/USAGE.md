@@ -1,4 +1,6 @@
-# MBTI Agents Sandbox 使用指南
+# MBTI Agents Sandbox 使用指南 
+
+> 这是旧文档，请优先看[README.md](../README.md)
 
 ## 快速开始
 

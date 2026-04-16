@@ -1,12 +1,12 @@
 # MBTI Agents Sandbox 项目结构说明
 
+> 这是旧文档，请优先看[README.md](../README.md)
+
 ## 完整项目结构
 
 ```
 mbti-agents-sandbox/
 ├── README.md                          # 项目说明文档
-├── USAGE.md                           # 使用指南
-├── DEVELOPMENT.md                     # 开发指南
 ├── .gitignore                         # Git 忽略文件配置
 ├── requirements.txt                   # Python 依赖管理
 ├── run.py                             # 项目启动脚本
