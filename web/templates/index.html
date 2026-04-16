@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI 多 Agent 圆桌讨论沙盘</title>
+    <link rel="stylesheet" href="/static/css/style.css?version=v1.0.0">
+</head>
+<body>
+    <div class="app-container">
+        <div class="container">
+            <div class="header" style="margin-top: 0.5rem;">
+                <div class="header-left">
+                    <h1>MBTI 圆桌讨论</h1>
+                    <p>16种人格的 AI 智能体实时对话</p>
+                </div>
+                <div class="header-right">
+                    <div class="status-indicator">
+                        <div class="status-dot" id="statusDot"></div>
+                        <span id="statusText">等待开始</span>
+                    </div>
+                </div>
+            </div>
+
+        <div class="main-grid">
+            <div class="control-panel">
+                <h3 style="margin-bottom: 20px;">讨论设置</h3>
+
+                <div class="form-group">
+                    <label for="topic">讨论主题</label>
+                    <textarea id="topic" placeholder="输入讨论主题，例如：人工智能会取代人类吗？">人工智能的未来发展方向</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="rounds">讨论轮数</label>
+                    <input type="number" id="rounds" min="1" max="10" value="3">
+                </div>
+
+                <div class="form-group">
+                    <label>选择参与者（MBTI 类型）</label>
+                    <div class="mbti-grid" id="mbtiGrid">
+                        <!-- MBTI checkboxes will be generated here -->
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="shuffleOrder">
+                        随机发言顺序
+                    </label>
+                </div>
+
+                <button id="startBtn" onclick="startDiscussion()">开始讨论</button>
+                <button id="stopBtn" onclick="stopDiscussion()" style="display: none; background: #f44336;">停止讨论</button>
+
+                <div class="export-buttons">
+                    <button class="export-btn" onclick="exportDiscussion('txt')">导出 TXT</button>
+                    <button class="export-btn" onclick="exportDiscussion('json')">导出 JSON</button>
+                </div>
+            </div>
+
+            <div class="discussion-panel">
+                <div class="discussion-header">
+                    <h2>讨论内容</h2>
+                    <span class="status-badge status-idle" id="statusBadge">等待开始</span>
+                </div>
+
+                <div class="discussion-messages" id="messagesContainer">
+                    <p style="text-align: center; color: #999; padding: 40px;">
+                        点击"开始讨论"按钮开始圆桌讨论
+                    </p>
+                </div>
+
+                <div class="progress-bar" id="progressBar" style="display: none;">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+
+                <div class="stats-grid" id="statsGrid" style="display: none;">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statMessages">0</div>
+                        <div class="stat-label">总消息数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statRounds">0</div>
+                        <div class="stat-label">当前轮数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statParticipants">0</div>
+                        <div class="stat-label">参与人数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTime">0s</div>
+                        <div class="stat-label">讨论时长</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="/static/js/app.js?version=v1.0.0"></script>
+</body>
+</html>

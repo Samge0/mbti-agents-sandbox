@@ -1,0 +1,22 @@
+services:
+  mbti-agents:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mbti-agents-sandbox
+    ports:
+      - "${HOST_PORT:-5522}:5522"
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # 挂载输出目录
+      - ./outputs:/app/outputs
+    restart: unless-stopped
+    networks:
+      - mbti-network
+
+networks:
+  mbti-network:
+    driver: bridge

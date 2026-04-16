@@ -1,0 +1,70 @@
+# API Configuration for MBTI Agents Sandbox
+# 该配置文件用于连接到本地或远程的 LLM API
+
+model_config:
+  # API 基础 URL
+  base_url: "http://localhost:12345/v1"
+
+  # API 密钥
+  api_key: "sk-local-test"
+
+  # 使用的模型名称
+  model: "Qwen3-4B-AWQ"
+
+  # 其他模型参数
+  parameters:
+    temperature: 0.8
+    max_tokens: 1000
+    top_p: 0.9
+    frequency_penalty: 0.0
+    presence_penalty: 0.0
+
+  # 流式输出
+  stream: true
+
+# Agent 配置
+agent_config:
+  # 每个 agent 的记忆容量
+  memory_size: 10
+
+  # 默认系统提示前缀
+  system_prompt_prefix: |
+    你是一个具有特定MBTI人格的AI助手。
+    请在对话中体现你的人格特质，包括：
+    - 思考方式（内向/外向）
+    - 信息处理（感觉/直觉）
+    - 决策方式（思考/情感）
+    - 生活态度（判断/感知）
+
+  # 超时设置（秒）
+  timeout: 30
+
+# 讨论配置
+discussion_config:
+  # 默认讨论轮数
+  default_rounds: 3
+
+  # 每个 agent 的发言时间限制（秒）
+  speaking_time_limit: 60
+
+  # 是否允许打乱发言顺序
+  shuffle_order: false
+
+  # 讨论结束后是否生成总结
+  generate_summary: true
+
+# Web 服务配置
+web_config:
+  host: "0.0.0.0"
+  port: 5522
+  debug: false
+
+  # CORS 设置
+  cors_origins:
+    - "http://localhost:5522"
+    - "http://127.0.0.1:5522"
+
+  # WebSocket 配置
+  websocket:
+    cors_allowed_origins: "*"
+    async_mode: "threading"
