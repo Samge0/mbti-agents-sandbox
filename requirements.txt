@@ -114,7 +114,7 @@ cffi==2.0.0
 pycparser==3.0
 
 # JWT
-pyjwt==2.12.1
+pyjwt==2.13.0
 
 # SQLAlchemy
 sqlalchemy==2.0.49
