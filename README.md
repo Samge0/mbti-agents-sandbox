@@ -2,6 +2,9 @@
 
 基于 AgentScope 框架的多 agent 模拟沙盘，演示 16 种不同 MBTI 人格类型的 agent 进行圆桌讨论 - 仅Demo。
 
+
+> 🌐 **[在线宣传页](https://samge0.github.io/mbti-agents-sandbox/)** — 可视化了解功能特性与工作流程
+
 <img width="1345" height="850" alt="image" src="https://github.com/user-attachments/assets/39791311-e6d0-4559-8253-55d32903e4ac" />
 
 

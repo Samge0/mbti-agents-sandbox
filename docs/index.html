@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI 多 Agent 圆桌讨论沙盘 - 基于 AgentScope</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            400: '#5a7ce8',
+                            500: '#4164d8',
+                            600: '#3450b8',
+                        },
+                        neutral: {
+                            50: '#f8f9fc',
+                            100: '#e8eaf0',
+                            900: '#1a1d2e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'Inter', 'Manrope', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', 'Inter', 'Manrope', sans-serif;
+            background: linear-gradient(135deg, #f8f9fc 0%, #e8eaf0 100%);
+            color: #1a1d2e;
+            line-height: 1.6;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(65, 100, 216, 0.08);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #4164d8 0%, #5a7ce8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .icon-container {
+            background: linear-gradient(135deg, #4164d8 0%, #3450b8 100%);
+        }
+        
+        section {
+            padding: 80px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 768px) {
+            section {
+                padding: 48px 16px;
+            }
+        }
+        
+        details[open] summary {
+            margin-bottom: 16px;
+        }
+        
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            list-style: none;
+        }
+        
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        .code-block {
+            background: #f8f9fc;
+            border: 1px solid #e8eaf0;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Inter', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+        
+        .nav-link {
+            position: relative;
+            color: #4b5563;
+            transition: color 0.2s;
+        }
+        
+        .nav-link:hover {
+            color: #4164d8;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #4164d8;
+            transition: width 0.2s;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .mobile-menu {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu {
+                display: block;
+            }
+            
+            .desktop-nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-card">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <img src="icon.png" alt="MBTI Agents Sandbox" class="w-9 h-9">
+                    <span class="text-xl font-semibold text-neutral-900">MBTI Agents</span>
+                </div>
+                
+                <div class="desktop-nav hidden md:flex items-center space-x-8">
+                    <a href="#features" class="nav-link">特性</a>
+                    <a href="#architecture" class="nav-link">架构</a>
+                    <a href="#mbti-types" class="nav-link">MBTI 类型</a>
+                    <a href="#how-it-works" class="nav-link">运行方式</a>
+                    <a href="https://github.com/Samge0/mbti-agents-sandbox" class="nav-link">GitHub</a>
+                    <a href="#quick-start" class="px-5 py-2 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white font-medium hover:shadow-lg transition-shadow">
+                        快速开始
+                    </a>
+                </div>
+                
+                <button class="mobile-menu md:hidden p-2 rounded-lg hover:bg-neutral-100" onclick="toggleMobileMenu()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 z-40 glass-card hidden">
+        <div class="p-6 space-y-4">
+            <button class="absolute top-4 right-4 p-2" onclick="toggleMobileMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <a href="#features" class="block py-3 text-lg nav-link">特性</a>
+            <a href="#architecture" class="block py-3 text-lg nav-link">架构</a>
+            <a href="#mbti-types" class="block py-3 text-lg nav-link">MBTI 类型</a>
+            <a href="#how-it-works" class="block py-3 text-lg nav-link">运行方式</a>
+            <a href="https://github.com/Samge0/mbti-agents-sandbox" class="block py-3 text-lg nav-link">GitHub</a>
+            <a href="#quick-start" class="block px-5 py-3 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white text-center font-medium">
+                快速开始
+            </a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-16 md:pt-48 md:pb-32 text-center">
+        <div class="max-w-4xl mx-auto">
+            <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-brand-50 text-white font-medium mb-8">
+                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                <span>基于 AgentScope 框架</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+                <span class="gradient-text">MBTI 多 Agent</span>
+                <br>
+                圆桌讨论沙盘
+            </h1>
+            
+            <p class="text-xl text-gray-600 mb-12 max-w-2xl mx-auto">
+                演示 16 种不同 MBTI 人格类型的 AI agent 进行圆桌讨论，展示不同性格特质在对话中的表现。仅 Demo，探索多智能体协作的无限可能。
+            </p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <a href="https://github.com/Samge0/mbti-agents-sandbox" class="px-8 py-4 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white font-medium text-lg hover:shadow-xl transition-shadow flex items-center space-x-2">
+                    <span>获取源码</span>
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                </a>
+                
+                <a href="#how-it-works" class="px-8 py-4 rounded-full border-2 border-brand-500 text-white font-medium text-lg hover:bg-brand-50 transition-colors">
+                    如何运行
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-16">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 gradient-text">功能特性</h2>
+            <p class="text-xl text-gray-600">强大的多智能体协作框架，灵活的配置管理</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="glass-card rounded-2xl p-8 hover:shadow-xl transition-shadow">
+                <div class="icon-container w-14 h-14 rounded-xl flex items-center justify-center mb-6">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-3">16 种完整 MBTI 类型</h3>
+                <p class="text-gray-600">支持完整的 16 种 MBTI 人格类型，每种类型都有独特的性格特征和对话风格</p>
+            </div>
+            
+            <div class="glass-card rounded-2xl p-8 hover:shadow-xl transition-shadow">
+                <div class="icon-container w-14 h-14 rounded-xl flex items-center justify-center mb-6">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-3">AgentScope 框架</h3>
+                <p class="text-gray-600">基于 AgentScope 多智能体框架，提供强大的协作能力和灵活的扩展机制</p>
+            </div>
+            
+            <div class="glass-card rounded-2xl p-8 hover:shadow-xl transition-shadow">
+                <div class="icon-container w-14 h-14 rounded-xl flex items-center justify-center mb-6">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-3">实时 Web 可视化</h3>
+                <p class="text-gray-600">提供完整的 Web 可视化界面，实时显示讨论进度和对话内容</p>
+            </div>
+            
+            <div class="glass-card rounded-2xl p-8 hover:shadow-xl transition-shadow">
+                <div class="icon-container w-14 h-14 rounded-xl flex items-center justify-center mb-6">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-3">解耦架构设计</h3>
+                <p class="text-gray-600">MBTI 人格定义、Agent 逻辑、Web 服务完全解耦，易于维护和扩展</p>
+            </div>
+            
+            <div class="glass-card rounded-2xl p-8 hover:shadow-xl transition-shadow">
+                <div class="icon-container w-14 h-14 rounded-xl flex items-center justify-center mb-6">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-3">灵活配置管理</h3>
+                <p class="text-gray-600">支持多种配置方式，适应不同使用场景，完整的 API 配置支持</p>
+            </div>
+            
+            <div class="glass-card rounded-2xl p-8 hover:shadow-xl transition-shadow">
+                <div class="icon-container w-14 h-14 rounded-xl flex items-center justify-center mb-6">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-3">讨论统计分析</h3>
+                <p class="text-gray-600">提供详细的讨论统计分析功能，支持导出讨论记录和数据分析</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section id="architecture" class="py-16">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 gradient-text">系统架构</h2>
+            <p class="text-xl text-gray-600">清晰的模块化设计，易于理解和扩展</p>
+        </div>
+        
+        <div class="glass-card rounded-2xl p-8 md:p-12">
+            <div class="code-block text-sm md:text-base">
+                <pre class="text-gray-700 whitespace-pre-wrap"><span class="text-white font-semibold">mbti-agents-sandbox/</span>
+├── <span class="text-white">src/</span>
+│   ├── <span class="text-gray-600">agents/</span>          <span class="text-gray-500"># Agent 定义</span>
+│   ├── <span class="text-gray-600">mbti/</span>             <span class="text-gray-500"># MBTI 人格定义</span>
+│   ├── <span class="text-gray-600">server/</span>           <span class="text-gray-500"># Web 服务器</span>
+│   ├── <span class="text-gray-600">utils/</span>            <span class="text-gray-500"># 工具函数</span>
+│   └── <span class="text-gray-600">config.py</span>        <span class="text-gray-500"># 配置管理</span>
+├── <span class="text-white">web/</span>
+│   ├── <span class="text-gray-600">static/</span>           <span class="text-gray-500"># 静态资源</span>
+│   ├── <span class="text-gray-600">templates/</span>        <span class="text-gray-500"># HTML 模板</span>
+│   └── <span class="text-gray-600">dist/</span>             <span class="text-gray-500"># 构建输出</span>
+├── <span class="text-white">config/</span>              <span class="text-gray-500"># 配置文件</span>
+├── <span class="text-white">outputs/</span>             <span class="text-gray-500"># 输出结果</span>
+└── <span class="text-gray-600">requirements.txt</span>     <span class="text-gray-500"># 依赖管理</span></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- MBTI Types Section -->
+    <section id="mbti-types" class="py-16">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 gradient-text">MBTI 人格类型</h2>
+            <p class="text-xl text-gray-600">完整的 16 种人格类型，每种都有独特的对话风格</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Analysts -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-2xl font-semibold mb-6 text-white">分析师 (Analysts)</h3>
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">INTJ</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">建筑师</h4>
+                            <p class="text-gray-600 text-sm">富有想象力和战略性的思想家</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">INTP</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">逻辑学家</h4>
+                            <p class="text-gray-600 text-sm">具有创新性的发明家</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ENTJ</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">指挥官</h4>
+                            <p class="text-gray-600 text-sm">大胆、富有想象力且意志强大的领导者</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ENTP</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">辩论家</h4>
+                            <p class="text-gray-600 text-sm">聪明的挑战者</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Diplomats -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-2xl font-semibold mb-6 text-white">外交官 (Diplomats)</h3>
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">INFJ</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">提倡者</h4>
+                            <p class="text-gray-600 text-sm">安静而神秘的理想主义者</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">INFP</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">调停者</h4>
+                            <p class="text-gray-600 text-sm">诗意、善良的利他主义者</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ENFJ</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">主人公</h4>
+                            <p class="text-gray-600 text-sm">有魅力和鼓舞人心的领导者</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ENFP</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">竞选者</h4>
+                            <p class="text-gray-600 text-sm">热情、有创造力的自由派</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sentinels -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-2xl font-semibold mb-6 text-white">守护者 (Sentinels)</h3>
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ISTJ</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">物流师</h4>
+                            <p class="text-gray-600 text-sm">实际且注重事实的个人</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ISFJ</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">守卫者</h4>
+                            <p class="text-gray-600 text-sm">非常专注而温暖的守护者</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ESTJ</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">总经理</h4>
+                            <p class="text-gray-600 text-sm">出色的管理者</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ESFJ</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">执政官</h4>
+                            <p class="text-gray-600 text-sm">非常关心他人、社交能力强的人</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Explorers -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-2xl font-semibold mb-6 text-white">探险家 (Explorers)</h3>
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ISTP</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">鉴赏家</h4>
+                            <p class="text-gray-600 text-sm">大胆而实际的实验家</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ISFP</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">探险家</h4>
+                            <p class="text-gray-600 text-sm">灵活有魅力的艺术家</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ESTP</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">企业家</h4>
+                            <p class="text-gray-600 text-sm">聪明、精力充沛的感知者</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white font-bold text-sm">ESFP</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">表演者</h4>
+                            <p class="text-gray-600 text-sm">自然的娱乐家</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works Section -->
+    <section id="how-it-works" class="py-16">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 gradient-text">运行方式</h2>
+            <p class="text-xl text-gray-600">多种部署方式，灵活选择</p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            <!-- Docker Compose -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-xl font-semibold mb-6 flex items-center">
+                    <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center mr-3">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
+                        </svg>
+                    </div>
+                    Docker Compose 部署
+                </h3>
+                <div class="code-block text-sm">
+                    <pre class="text-gray-700"><span class="text-gray-500"># 1. 复制环境变量配置</span>
+cp .env.example .env
+
+<span class="text-gray-500"># 2. 编辑 .env 文件，配置你的 API 信息</span>
+API_BASE_URL=http://your-api-url
+API_KEY=your-api-key
+MODEL_NAME=your-model-name
+
+<span class="text-gray-500"># 3. 构建并启动容器</span>
+docker-compose up -d
+
+<span class="text-gray-500"># 4. 查看日志</span>
+docker-compose logs -f
+
+<span class="text-gray-500"># 5. 停止容器</span>
+docker-compose down</pre>
+                </div>
+            </div>
+            
+            <!-- Source Code -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-xl font-semibold mb-6 flex items-center">
+                    <div class="icon-container w-10 h-10 rounded-lg flex items-center justify-center mr-3">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                        </svg>
+                    </div>
+                    源码部署
+                </h3>
+                <div class="code-block text-sm">
+                    <pre class="text-gray-700"><span class="text-gray-500"># 拉取仓库+创建环境+安装依赖</span>
+git clone https://github.com/Samge0/mbti-agents-sandbox.git
+cd mbti-agents-sandbox
+
+<span class="text-gray-500"># 创建python环境</span>
+uv venv --python 3.12
+
+<span class="text-gray-500"># Windows</span>
+.venv\Scripts\activate
+<span class="text-gray-500"># Linux/Mac</span>
+source .venv/bin/activate
+
+<span class="text-gray-500"># 安装依赖</span>
+uv pip install -r requirements.txt
+
+<span class="text-gray-500"># 运行</span>
+python run.py web</pre>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center">
+            <a href="http://localhost:5522" class="px-8 py-4 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white font-medium text-lg hover:shadow-xl transition-shadow inline-flex items-center space-x-2">
+                <span>访问 Web 界面</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-16">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 gradient-text">常见问题</h2>
+            <p class="text-xl text-gray-600">关于项目的常见疑问解答</p>
+        </div>
+        
+        <div class="max-w-3xl mx-auto space-y-4">
+            <details class="glass-card rounded-xl p-6 cursor-pointer">
+                <summary class="text-lg font-semibold">这个项目是做什么的？</summary>
+                <p class="text-gray-600 mt-4">
+                    这是一个基于 AgentScope 框架的多智能体模拟沙盘项目，创建 16 个具有不同 MBTI 人格特征的 AI agents，让它们就特定话题进行圆桌讨论，展示不同性格特质在对话中的表现。
+                </p>
+            </details>
+            
+            <details class="glass-card rounded-xl p-6 cursor-pointer">
+                <summary class="text-lg font-semibold">需要什么技术栈？</summary>
+                <p class="text-gray-600 mt-4">
+                    项目使用 AgentScope 多智能体框架、Flask Web 服务器、WebSocket 实时通信，以及 HTML/CSS/JavaScript 前端界面。
+                </p>
+            </details>
+            
+            <details class="glass-card rounded-xl p-6 cursor-pointer">
+                <summary class="text-lg font-semibold">如何配置 API？</summary>
+                <p class="text-gray-600 mt-4">
+                    通过环境变量或配置文件配置 API_BASE_URL、API_KEY 和 MODEL_NAME 参数。Docker 部署时可以通过 .env 文件配置，源码部署时可以直接修改配置文件。
+                </p>
+            </details>
+            
+            <details class="glass-card rounded-xl p-6 cursor-pointer">
+                <summary class="text-lg font-semibold">Web 可视化功能有哪些？</summary>
+                <p class="text-gray-600 mt-4">
+                    Web 界面支持实时显示讨论进度、按时间轴展示对话内容、MBTI 人格特征可视化、讨论统计分析以及导出讨论记录等功能。
+                </p>
+            </details>
+            
+            <details class="glass-card rounded-xl p-6 cursor-pointer">
+                <summary class="text-lg font-semibold">项目有什么特点？</summary>
+                <p class="text-gray-600 mt-4">
+                    项目具有解耦架构、可扩展性强、实时交互、配置灵活、完整文档等特点。MBTI 人格定义、Agent 逻辑、Web 服务完全解耦，易于添加新的人格类型或讨论主题。
+                </p>
+            </details>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="glass-card border-t border-gray-200 py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="flex items-center space-x-3 mb-6 md:mb-0">
+                    <img src="icon.png" alt="MBTI Agents Sandbox" class="w-8 h-8">
+                    <span class="text-lg font-semibold text-neutral-900">MBTI Agents Sandbox</span>
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="https://github.com/Samge0/mbti-agents-sandbox" class="text-gray-600 hover:text-brand-500 transition-colors flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                        <span>GitHub</span>
+                    </a>
+                    
+                    <a href="https://github.com/Samge0/mbti-agents-sandbox/blob/main/LICENSE" class="text-gray-600 hover:text-brand-500 transition-colors">
+                        MIT License
+                    </a>
+                </div>
+            </div>
+            
+            <div class="mt-8 pt-8 border-t border-gray-200 text-center text-gray-500 text-sm">
+                <p>本项目仅是一个 DEMO，如有问题或建议，请通过 GitHub Issues 联系。</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+        
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    // Close mobile menu if open
+                    const mobileMenu = document.getElementById('mobile-menu');
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                }
+            });
+        });
+        
+        // Add scroll effect to nav
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.style.boxShadow = '0 4px 24px rgba(65, 100, 216, 0.12)';
+            } else {
+                nav.style.boxShadow = '0 8px 32px rgba(65, 100, 216, 0.08)';
+            }
+        });
+    </script>
+</body>
+</html>
