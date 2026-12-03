@@ -40,7 +40,7 @@ mcp==1.27.0
 # Pydantic
 pydantic==2.13.1
 pydantic-core==2.46.1
-pydantic-settings==2.13.1
+pydantic-settings==2.14.2
 annotated-types==0.7.0
 
 # Data processing
