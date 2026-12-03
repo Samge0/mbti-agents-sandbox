@@ -35,7 +35,7 @@ openai==2.32.0
 dashscope==1.25.17
 
 # MCP
-mcp==1.27.0
+mcp==1.28.1
 
 # Pydantic
 pydantic==2.13.1
